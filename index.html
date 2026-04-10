@@ -2,160 +2,98 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Nashville PRO">
     <title>Nashville PRO</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
         
-        :root {
-            --accent-color: #fbbf24; 
-            --detect-color: #38bdf8; 
-        }
-
-        body {
-            font-family: 'Outfit', sans-serif;
-            background-color: #0f172a;
-            color: #f1f5f9;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .glass {
-            background: rgba(30, 41, 59, 0.6);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .key-row-active {
-            background: linear-gradient(90deg, rgba(251, 191, 36, 0.2) 0%, rgba(251, 191, 36, 0.05) 100%);
-            border-left: 4px solid var(--accent-color);
-        }
-
-        .active-key-btn {
-            background-color: var(--accent-color) !important;
-            color: #0f172a !important;
-            box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
-        }
-
-        .detected-key-btn {
-            border: 2px solid var(--detect-color) !important;
-            background-color: rgba(56, 189, 248, 0.1) !important;
-        }
-
-        .in-scale-chord {
-            border: 1px solid rgba(251, 191, 36, 0.3) !important;
-        }
-
-        .manual-selection-chord {
-            background-color: var(--accent-color) !important;
-            color: #0f172a !important;
-        }
-
-        .step-number {
-            background: var(--accent-color);
-            color: #0f172a;
-            width: 22px;
-            height: 22px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            font-weight: 800;
-            font-size: 10px;
-            margin-right: 8px;
-        }
-
-        .chord-pill {
-            transition: all 0.2s ease;
-        }
-
-        .custom-scroll::-webkit-scrollbar {
-            width: 4px;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-        }
-
-        /* Modal Styles */
-        #help-modal {
-            transition: opacity 0.3s ease, visibility 0.3s ease;
-        }
-        .modal-content {
-            transform: translateY(20px);
-            transition: transform 0.3s ease;
-        }
-        #help-modal.active .modal-content {
-            transform: translateY(0);
-        }
+        :root { --accent-color: #fbbf24; --detect-color: #38bdf8; }
+        body { font-family: 'Outfit', sans-serif; background-color: #0f172a; color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+        .glass { background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .key-row-active { background: linear-gradient(90deg, rgba(251, 191, 36, 0.2) 0%, rgba(251, 191, 36, 0.05) 100%); border-left: 4px solid var(--accent-color); }
+        .active-key-btn { background-color: var(--accent-color) !important; color: #0f172a !important; box-shadow: 0 0 20px rgba(251, 191, 36, 0.4); }
+        .detected-key-btn { border: 2px solid var(--detect-color) !important; background-color: rgba(56, 189, 248, 0.1) !important; }
+        .in-scale-chord { border: 1px solid rgba(251, 191, 36, 0.3) !important; }
+        .manual-selection-chord { background-color: var(--accent-color) !important; color: #0f172a !important; }
+        .step-number { background: var(--accent-color); color: #0f172a; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 800; font-size: 10px; margin-right: 8px; }
+        .chord-pill { transition: all 0.2s ease; }
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+        #help-modal { transition: opacity 0.3s ease, visibility 0.3s ease; }
+        .modal-content { transform: translateY(20px); transition: transform 0.3s ease; }
+        .active .modal-content { transform: translateY(0); }
     </style>
 </head>
-<body class="min-h-screen pb-20">
+<body class="min-h-screen pb-20 overflow-x-hidden">
 
-    <!-- MODAL DE AYUDA -->
+    <!-- MODAL DE AYUDA INTEGRADO -->
     <div id="help-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 invisible opacity-0">
         <div class="modal-content glass w-full max-w-sm rounded-3xl p-6 overflow-y-auto max-h-[85vh] relative custom-scroll">
-            <button onclick="toggleModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-            
-            <h2 class="text-2xl font-800 text-amber-400 mb-4 pr-8">¿Cómo usar Nashville PRO ✨</h2>
+            <button onclick="toggleHelp()" class="absolute top-4 right-4 text-slate-400 p-2 text-xl">✕</button>
+            <h2 class="text-2xl font-800 text-amber-400 mb-6 tracking-tighter">Guía Nashville PRO ✨</h2>
             
             <div class="space-y-6 text-sm text-slate-300 leading-relaxed">
-                <div>
-                    <h3 class="font-bold text-white mb-2 flex items-center">
-                        <span class="step-number">1</span> Identifica los Acordes
-                    </h3>
-                    <p>Toca los acordes que tiene la canción. La app analizará automáticamente en qué tonalidad estás.</p>
-                    <p class="mt-2 text-[11px] text-amber-500 italic">Tip: Ingresa primero el acorde con el que empieza o termina la canción para una detección más precisa.</p>
-                </div>
+                <!-- Parte 1: Método -->
+                <section>
+                    <h3 class="text-white font-bold mb-2 uppercase text-[10px] tracking-widest border-b border-white/10 pb-1">El Método Nashville</h3>
+                    <p>Abstrae los nombres de las notas. El <span class="text-white font-bold">1</span> es siempre la tónica. Usamos el guion (<span class="text-white font-bold">-</span>) para acordes menores (ej: 6-).</p>
+                </section>
 
-                <div>
-                    <h3 class="font-bold text-white mb-2 flex items-center">
-                        <span class="step-number">2</span> Confirma la Tonalidad
-                    </h3>
-                    <p>Revisa la lista de <strong>Tonalidades Probables</strong>. Si la app no acertó, puedes tocar la fila correcta o usar el selector superior para fijar el tono manualmente.</p>
-                    <div class="mt-2 flex gap-2">
-                        <span class="px-2 py-0.5 rounded border border-sky-500 text-[10px] text-sky-400">BORDE AZUL = Sugerido</span>
-                        <span class="px-2 py-0.5 rounded bg-amber-500 text-[10px] text-slate-900">ÁMBAR = Manual</span>
+                <!-- Parte 2: Colores -->
+                <section>
+                    <h3 class="text-white font-bold mb-3 uppercase text-[10px] tracking-widest border-b border-white/10 pb-1">Guía de Colores</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-4 h-4 rounded bg-amber-500"></div>
+                            <span><strong class="text-white">Ámbar Sólido:</strong> Selección manual (Tónica o acorde elegido).</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-4 h-4 rounded border-2 border-sky-500 bg-sky-500/10"></div>
+                            <span><strong class="text-white">Borde Azul:</strong> Tono sugerido automáticamente por la app.</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-4 h-4 rounded border border-amber-500/40"></div>
+                            <span><strong class="text-white">Borde Tenue:</strong> Acordes que pertenecen a la escala actual.</span>
+                        </div>
                     </div>
-                </div>
+                </section>
 
-                <div>
-                    <h3 class="font-bold text-white mb-2 flex items-center">
-                        <span class="step-number">3</span> Transporta al Instante
-                    </h3>
-                    <p>Mira los <strong>Números Nashville</strong>. Luego, en el selector de abajo, elige el nuevo tono que necesites (ej. si el salmista quiere subir de tono). Los nuevos acordes aparecerán al instante.</p>
-                </div>
+                <section>
+                    <h3 class="text-white font-bold mb-2 uppercase text-[10px] tracking-widest border-b border-white/10 pb-1">Instalación</h3>
+                    <p>En el menú de tu navegador, selecciona <span class="text-amber-400 font-bold">"Añadir a pantalla de inicio"</span> para usarla como una App nativa.</p>
+                </section>
             </div>
             
-            <button onclick="toggleModal()" class="w-full mt-6 bg-amber-500 text-slate-900 font-bold py-3 rounded-2xl active:scale-95 transition-transform">
+            <button onclick="toggleHelp()" class="w-full mt-8 bg-amber-500 text-slate-900 font-bold py-3 rounded-2xl active:scale-95 transition-transform shadow-lg shadow-amber-500/20">
                 ¡Entendido!
             </button>
         </div>
     </div>
 
+    <!-- UI PRINCIPAL -->
     <div class="max-w-md mx-auto p-4 space-y-6">
         
-        <header class="flex justify-between items-center py-4 px-2">
-            <div class="flex-grow text-center ml-10">
-                <h1 class="text-4xl font-800 text-amber-400 tracking-tighter uppercase italic">Nashville<span class="text-white font-300 not-italic">PRO</span></h1>
-            </div>
-            <button onclick="toggleModal()" class="bg-white/5 p-2.5 rounded-full border border-white/10 text-amber-400 hover:bg-white/10 active:scale-90 transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+        <header class="flex justify-between items-center py-4">
+            <button onclick="toggleHelp()" class="bg-white/5 p-2.5 rounded-full border border-white/10 text-amber-400 active:scale-90 transition-all">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             </button>
+            <div class="text-center">
+                <h1 class="text-4xl font-800 text-amber-400 tracking-tighter uppercase italic">Nashville<span class="text-white font-300 not-italic">PRO</span></h1>
+                <p class="text-slate-500 text-[10px] uppercase tracking-[0.3em] mt-1 italic font-bold">Sistema de Grados Puro</p>
+            </div>
+            <div class="w-10"></div> <!-- Espaciador para centrar el título -->
         </header>
 
-        <!-- BLOQUE: TONALIDAD -->
-        <section class="glass p-5 rounded-3xl shadow-xl">
+        <!-- TONALIDAD Y MODO -->
+        <section class="glass p-5 rounded-3xl shadow-xl border-b-2 border-white/5">
             <div class="flex justify-between items-center mb-4">
                 <div class="flex flex-col">
-                    <h2 class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Tono y Modo</h2>
-                    <span id="status-label" class="text-[8px] text-slate-500 font-bold uppercase mt-1 tracking-wider">AÑADE ACORDES...</span>
+                    <h2 class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Tono Raíz</h2>
+                    <span id="status-label" class="text-[8px] text-slate-500 font-bold mt-1 uppercase">AÑADE ACORDES...</span>
                 </div>
                 <div class="flex bg-slate-900 p-1 rounded-xl border border-white/5">
                     <button onclick="setUserMode('Major')" id="mode-Major" class="px-4 py-1.5 rounded-lg text-[10px] font-bold bg-amber-500 text-black transition-all">MAYOR</button>
@@ -168,44 +106,43 @@
         <!-- PASO 1: ACORDES -->
         <section class="glass p-5 rounded-3xl shadow-2xl">
             <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xs font-bold text-white uppercase tracking-wider flex items-center">
-                    <span class="step-number">1</span> Acordes de la canción
+                <h2 class="text-xs font-bold text-white uppercase flex items-center">
+                    <span class="step-number">1</span> Entrada de Acordes
                 </h2>
-                <button onclick="clearAll()" class="text-[10px] bg-red-500/10 text-red-400 px-3 py-1 rounded-full font-bold border border-red-500/20">LIMPIAR</button>
+                <button onclick="clearAll()" class="text-[10px] bg-red-500/10 text-red-400 px-3 py-1 rounded-full font-bold border border-red-500/20 active:bg-red-500/30">LIMPIAR</button>
             </div>
-            
             <div class="grid grid-cols-4 gap-2 mb-6" id="chord-pool"></div>
-
-            <div id="selected-display" class="flex flex-wrap gap-2 p-5 bg-black/40 rounded-2xl min-h-[80px] border border-white/5 items-center justify-center text-center">
-                <p class="text-slate-600 text-sm italic">Toca los acordes del canto...</p>
+            <div id="selected-display" class="flex flex-wrap gap-2 p-5 bg-black/40 rounded-2xl min-h-[80px] border border-white/5 items-center justify-center text-center shadow-inner">
+                <p class="text-slate-600 text-sm italic">Toca los acordes para ver grados...</p>
             </div>
         </section>
 
-        <!-- PASO 2: DETECCIÓN (Mejorada) -->
+        <!-- PASO 2: DETECCIÓN -->
         <section id="detection-section" class="hidden glass p-5 rounded-3xl shadow-xl space-y-4">
-            <h2 class="text-xs font-bold text-white uppercase tracking-wider flex items-center">
-                <span class="step-number">2</span> Tonalidades probables
+            <h2 class="text-xs font-bold text-white uppercase flex items-center tracking-widest">
+                <span class="step-number">2</span> Tonalidades Probables
             </h2>
-            <div id="key-results" class="space-y-2 max-h-64 overflow-y-auto pr-1 custom-scroll"></div>
+            <div id="key-results" class="space-y-2 max-h-60 overflow-y-auto pr-1 custom-scroll"></div>
         </section>
 
-        <!-- PASO 3: NASHVILLE & TRANSPORTE -->
+        <!-- PASO 3: NASHVILLE -->
         <section id="nashville-section" class="hidden glass p-6 rounded-3xl shadow-xl space-y-6">
-            <h2 class="text-xs font-bold text-white uppercase tracking-wider flex items-center">
-                <span class="step-number">3</span> Método Nashville
+            <h2 class="text-xs font-bold text-white uppercase flex items-center tracking-widest">
+                <span class="step-number">3</span> Cifrado Nashville Puro
             </h2>
-            <div class="bg-amber-500/5 border border-amber-500/20 p-8 rounded-3xl text-center">
-                <div id="nashville-display" class="flex flex-wrap justify-center gap-6 text-5xl font-900 text-white italic tracking-tighter"></div>
+            <div class="bg-amber-500/5 border border-amber-500/20 p-8 rounded-3xl text-center shadow-inner relative">
+                <div id="nashville-display" class="flex flex-wrap justify-center gap-6 text-6xl font-900 text-white italic tracking-tighter transition-all"></div>
+                <div class="text-[9px] text-amber-500/50 uppercase mt-4 font-bold tracking-widest italic">Grados Diatónicos</div>
             </div>
             
-            <div class="space-y-3 pt-4 border-t border-white/5">
-                <label class="text-[10px] text-slate-500 font-bold uppercase ml-2 tracking-widest italic text-center block">Transportar a otra tonalidad</label>
-                <div class="flex gap-2">
-                    <select id="target-key-select" onchange="refreshAll()" class="flex-grow bg-slate-900 border border-white/10 p-4 rounded-2xl text-xl font-bold text-white outline-none text-center appearance-none cursor-pointer focus:ring-2 focus:ring-amber-500 transition-all">
-                    </select>
+            <div class="space-y-4 pt-4 border-t border-white/5">
+                <div>
+                    <label class="text-[10px] text-slate-500 font-bold uppercase block text-center mb-2 italic">Transportar a otro Tono</label>
+                    <select id="target-key-select" onchange="refreshAll()" class="w-full bg-slate-900 border border-white/10 p-4 rounded-2xl text-xl font-bold text-white text-center appearance-none outline-none focus:ring-2 focus:ring-amber-500 transition-all"></select>
                 </div>
+
                 <div class="bg-sky-500/10 p-6 rounded-3xl border border-sky-500/20 text-center">
-                    <p class="text-[9px] text-sky-400 font-bold uppercase mb-2 tracking-widest italic">Nuevos Acordes</p>
+                    <p class="text-[9px] text-sky-400 font-bold uppercase mb-2 tracking-widest italic">Acordes Reales Resultantes</p>
                     <div id="transposed-output" class="text-3xl font-800 text-white tracking-tighter italic"></div>
                 </div>
             </div>
@@ -217,59 +154,26 @@
         const notes = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
         
         const scalesData = {
-            "Major": {
-                "C": ["C", "Dm", "Em", "F", "G", "Am", "Bdim"], "C#": ["C#", "D#m", "E#m", "F#", "G#", "A#m", "Cdim"],
-                "D": ["D", "Em", "F#m", "G", "A", "Bm", "C#dim"], "Eb": ["Eb", "Fm", "Gm", "Ab", "Bb", "Cm", "Ddim"],
-                "E": ["E", "F#m", "G#m", "A", "B", "C#m", "D#dim"], "F": ["F", "Gm", "Am", "Bb", "C", "Dm", "Edim"],
-                "F#": ["F#", "G#m", "A#m", "B", "C#", "D#m", "E#dim"], "G": ["G", "Am", "Bm", "C", "D", "Em", "F#dim"],
-                "Ab": ["Ab", "Bbm", "Cm", "Db", "Eb", "Fm", "Gdim"], "A": ["A", "Bm", "C#m", "D", "E", "F#m", "G#dim"],
-                "Bb": ["Bb", "Cm", "Dm", "Eb", "F", "Gm", "Adim"], "B": ["B", "C#m", "D#m", "E", "F#", "G#m", "A#dim"]
-            },
-            "Minor": {
-                "Am": ["Am", "Bdim", "C", "Dm", "Em", "F", "G"], "A#m": ["A#m", "Cdim", "C#", "D#m", "E#m", "F#", "G#"],
-                "Bm": ["Bm", "C#dim", "D", "Em", "F#m", "G", "A"], "Cm": ["Cm", "Ddim", "Eb", "Fm", "Gm", "Ab", "Bb"],
-                "C#m": ["C#m", "D#dim", "E", "F#m", "G#m", "A", "B"], "Dm": ["Dm", "Edim", "F", "Gm", "Am", "Bb", "C"],
-                "D#m": ["D#m", "Fdim", "Gb", "Abm", "Bbm", "Cb", "Db"], "Em": ["Em", "F#dim", "G", "Am", "Bm", "C", "D"],
-                "Fm": ["Fm", "Gdim", "Ab", "Bbm", "Cm", "Db", "Eb"], "F#m": ["F#m", "G#dim", "A", "Bm", "C#m", "D", "E"],
-                "Gm": ["Gm", "Adim", "Bb", "Cm", "Dm", "Eb", "F"], "G#m": ["G#m", "A#dim", "B", "C#m", "D#m", "E", "F#"]
-            }
+            "Major": { "C": ["C", "Dm", "Em", "F", "G", "Am", "Bdim"], "C#": ["C#", "D#m", "E#m", "F#", "G#", "A#m", "Cdim"], "D": ["D", "Em", "F#m", "G", "A", "Bm", "C#dim"], "Eb": ["Eb", "Fm", "Gm", "Ab", "Bb", "Cm", "Ddim"], "E": ["E", "F#m", "G#m", "A", "B", "C#m", "D#dim"], "F": ["F", "Gm", "Am", "Bb", "C", "Dm", "Edim"], "F#": ["F#", "G#m", "A#m", "B", "C#", "D#m", "E#dim"], "G": ["G", "Am", "Bm", "C", "D", "Em", "F#dim"], "Ab": ["Ab", "Bbm", "Cm", "Db", "Eb", "Fm", "Gdim"], "A": ["A", "Bm", "C#m", "D", "E", "F#m", "G#dim"], "Bb": ["Bb", "Cm", "Dm", "Eb", "F", "Gm", "Adim"], "B": ["B", "C#m", "D#m", "E", "F#", "G#m", "A#dim"] },
+            "Minor": { "Am": ["Am", "Bdim", "C", "Dm", "Em", "F", "G"], "A#m": ["A#m", "Cdim", "C#", "D#m", "E#m", "F#", "G#"], "Bm": ["Bm", "C#dim", "D", "Em", "F#m", "G", "A"], "Cm": ["Cm", "Ddim", "Eb", "Fm", "Gm", "Ab", "Bb"], "C#m": ["C#m", "D#dim", "E", "F#m", "G#m", "A", "B"], "Dm": ["Dm", "Edim", "F", "Gm", "Am", "Bb", "C"], "D#m": ["D#m", "Fdim", "Gb", "Abm", "Bbm", "Cb", "Db"], "Em": ["Em", "F#dim", "G", "Am", "Bm", "C", "D"], "Fm": ["Fm", "Gdim", "Ab", "Bbm", "Cm", "Db", "Eb"], "F#m": ["F#m", "G#dim", "A", "Bm", "C#m", "D", "E"], "Gm": ["Gm", "Adim", "Bb", "Cm", "Dm", "Eb", "F"], "G#m": ["G#m", "A#dim", "B", "C#m", "D#m", "E", "F#"] }
         };
 
-        const nashMajor = ["1", "2m", "3m", "4", "5", "6m", "7°"];
-        const nashMinor = ["1m", "2°", "b3", "4m", "5m", "b6", "b7"];
+        const nashLabelsMaj = ["1", "2-", "3-", "4", "5", "6-", "7°"];
+        const nashLabelsMin = ["1-", "2°", "3", "4-", "5-", "6", "7"];
 
-        let userProgression = [];
-        let activeKey = "C";
-        let activeMode = "Major";
-        let isManualKey = false;
-        let isManualMode = false;
+        let userProgression = [], activeKey = "C", activeMode = "Major", isManualKey = false, isManualMode = false;
 
-        window.onload = () => {
-            renderKeySelectors();
-            renderChordButtons();
-            renderTargetOptions();
-            refreshAll();
-        };
+        window.onload = () => { renderKeySelectors(); renderChordButtons(); renderTargetOptions(); refreshAll(); };
 
-        function toggleModal() {
-            const modal = document.getElementById('help-modal');
-            modal.classList.toggle('invisible');
-            modal.classList.toggle('opacity-0');
-            modal.classList.toggle('active');
+        function toggleHelp() { 
+            const m = document.getElementById('help-modal');
+            m.classList.toggle('invisible'); m.classList.toggle('opacity-0'); m.classList.toggle('active');
         }
 
-        function setUserMode(m) {
-            activeMode = m;
-            isManualMode = true;
-            updateModeUI(m);
-            refreshAll();
-        }
-
+        function setUserMode(m) { activeMode = m; isManualMode = true; updateModeUI(m); refreshAll(); }
+        
         function updateModeUI(m) {
-            document.querySelectorAll('#mode-Major, #mode-Minor').forEach(b => {
-                b.classList.remove('bg-amber-500', 'text-black');
-                b.classList.add('text-slate-500');
-            });
+            document.querySelectorAll('#mode-Major, #mode-Minor').forEach(b => { b.classList.remove('bg-amber-500', 'text-black'); b.classList.add('text-slate-500'); });
             document.getElementById(`mode-${m}`).classList.add('bg-amber-500', 'text-black');
             document.getElementById(`mode-${m}`).classList.remove('text-slate-500');
         }
@@ -289,15 +193,15 @@
             const container = document.getElementById('chord-pool');
             notes.forEach(n => {
                 const b = document.createElement('button');
-                b.innerText = n; b.id = `pool-${n}`;
-                b.className = "bg-slate-800 p-3 rounded-xl font-bold text-sm chord-pill hover:bg-slate-700 border border-white/5";
+                b.innerText = n; b.id = `pool-${n.replace('#','S')}`;
+                b.className = "bg-slate-800 p-3 rounded-xl font-bold text-sm chord-pill hover:bg-slate-700 border border-white/5 active:scale-90";
                 b.onclick = () => { userProgression.push(n); refreshAll(); };
                 container.appendChild(b);
             });
             notes.forEach(n => {
                 const b = document.createElement('button');
-                b.innerText = n + 'm'; b.id = `pool-${n}m`;
-                b.className = "bg-slate-800/40 p-3 rounded-xl font-bold text-[10px] text-slate-400 chord-pill hover:bg-slate-700 border border-white/5";
+                b.innerText = n + 'm'; b.id = `pool-${n.replace('#','S')}m`;
+                b.className = "bg-slate-800/40 p-3 rounded-xl font-bold text-[10px] text-slate-400 chord-pill hover:bg-slate-700 border border-white/5 active:scale-90";
                 b.onclick = () => { userProgression.push(n + 'm'); refreshAll(); };
                 container.appendChild(b);
             });
@@ -305,17 +209,11 @@
 
         function renderTargetOptions() {
             const select = document.getElementById('target-key-select');
-            notes.forEach(n => {
-                const o = document.createElement('option');
-                o.value = n; o.innerText = "Transportar a " + n;
-                select.appendChild(o);
-            });
+            notes.forEach(n => { const o = document.createElement('option'); o.value = n; o.innerText = "Transportar a " + n; select.appendChild(o); });
             select.value = "C";
         }
 
-        function clearAll() {
-            userProgression = []; isManualKey = false; isManualMode = false; refreshAll();
-        }
+        function clearAll() { userProgression = []; isManualKey = false; isManualMode = false; refreshAll(); }
 
         function refreshAll() {
             const display = document.getElementById('selected-display');
@@ -323,41 +221,34 @@
             const nashSec = document.getElementById('nashville-section');
             const statusLabel = document.getElementById('status-label');
 
-            notes.forEach(n => {
-                const btn = document.getElementById(`key-btn-${n}`);
-                if (btn) btn.classList.remove('active-key-btn', 'detected-key-btn');
-            });
+            notes.forEach(n => document.getElementById(`key-btn-${n}`).classList.remove('active-key-btn', 'detected-key-btn'));
             document.querySelectorAll('#chord-pool button').forEach(b => b.classList.remove('in-scale-chord', 'manual-selection-chord'));
 
             if (userProgression.length === 0) {
-                display.innerHTML = '<p class="text-slate-600 text-sm italic">Toca los acordes del canto...</p>';
+                display.innerHTML = '<p class="text-slate-600 text-sm italic">Toca los acordes para ver grados...</p>';
                 detSec.classList.add('hidden'); nashSec.classList.add('hidden');
                 statusLabel.innerText = "AÑADE ACORDES...";
                 return;
             }
 
-            statusLabel.innerText = isManualKey ? "MODO MANUAL" : (isManualMode ? "AUTO-TONO (MODO FIJO)" : "AUTO-DETECTANDO");
-
+            statusLabel.innerText = isManualKey ? "MODO MANUAL" : (isManualMode ? "AUTO-TONO (" + activeMode.toUpperCase() + ")" : "AUTO-DETECTANDO");
             display.innerHTML = '';
             userProgression.forEach((c, i) => {
                 const chip = document.createElement('div');
-                chip.className = "bg-white/10 px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 border border-white/10";
+                chip.className = "bg-white/10 px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 border border-white/10 animate-in fade-in";
                 chip.innerHTML = `${c} <button onclick="userProgression.splice(${i}, 1); refreshAll();" class="text-slate-500 hover:text-red-400">×</button>`;
                 display.appendChild(chip);
             });
 
             detSec.classList.remove('hidden'); nashSec.classList.remove('hidden');
-
             runDetection();
         }
 
         function runDetection() {
             let candidates = [];
-            
             const scan = (modeSet, modeLabel) => {
                 for (const keyRoot in modeSet) {
-                    let score = 0;
-                    const scale = modeSet[keyRoot];
+                    let score = 0; const scale = modeSet[keyRoot];
                     userProgression.forEach((chord, index) => {
                         if (scale.includes(chord)) {
                             score += 10;
@@ -367,9 +258,7 @@
                     if (score > 0) candidates.push({ key: keyRoot, mode: modeLabel, score, scale });
                 }
             };
-
-            scan(scalesData.Major, "Major");
-            scan(scalesData.Minor, "Minor");
+            scan(scalesData.Major, "Major"); scan(scalesData.Minor, "Minor");
             candidates.sort((a, b) => b.score - a.score);
 
             if (!isManualKey) {
@@ -377,9 +266,7 @@
                     const bestInMode = candidates.find(c => c.mode === activeMode);
                     if (bestInMode) activeKey = bestInMode.key.replace('m', '');
                 } else if (candidates.length > 0) {
-                    activeKey = candidates[0].key.replace('m', '');
-                    activeMode = candidates[0].mode;
-                    updateModeUI(activeMode);
+                    activeKey = candidates[0].key.replace('m', ''); activeMode = candidates[0].mode; updateModeUI(activeMode);
                 }
             }
 
@@ -391,69 +278,58 @@
             
             if (currentScale) {
                 currentScale.forEach(c => {
-                    const btn = document.getElementById(`pool-${c.replace('#', '\\#')}`);
+                    const btn = document.getElementById(`pool-${c.replace('#','S')}`);
                     if (btn) btn.classList.add('in-scale-chord');
                 });
             }
             userProgression.forEach(c => {
-                const btn = document.getElementById(`pool-${c.replace('#', '\\#')}`);
+                const btn = document.getElementById(`pool-${c.replace('#','S')}`);
                 if (btn) btn.classList.add('manual-selection-chord');
             });
 
-            const resultsDiv = document.getElementById('key-results');
-            resultsDiv.innerHTML = '';
+            const resultsDiv = document.getElementById('key-results'); resultsDiv.innerHTML = '';
             candidates.slice(0, 4).forEach(cand => {
                 const candClean = cand.key.replace('m','');
                 const isSelected = candClean === activeKey && cand.mode === activeMode;
                 const row = document.createElement('div');
                 row.className = `p-4 rounded-2xl flex justify-between items-center cursor-pointer border border-transparent transition-all ${isSelected ? 'key-row-active glass shadow-lg' : 'hover:bg-white/5'}`;
                 row.onclick = () => { activeKey = candClean; activeMode = cand.mode; isManualKey = true; isManualMode = true; updateModeUI(cand.mode); refreshAll(); };
-                
-                const maxMatch = userProgression.length * 10;
-                const matchVal = Math.min(100, Math.round((cand.score / (maxMatch + 50)) * 100 * 1.5)); 
-                
-                row.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <div class="text-xl font-900">${cand.key} <span class="text-[9px] opacity-40 uppercase">${cand.mode === 'Major' ? 'May' : 'Min'}</span></div>
-                        <div class="flex gap-1 overflow-hidden">
-                            ${cand.scale.map(c => `<span class="text-[8px] px-1.5 py-0.5 rounded ${userProgression.includes(c) ? 'bg-emerald-500 text-black font-bold' : 'bg-slate-800 text-slate-600'}">${c}</span>`).join('')}
-                        </div>
-                    </div>
-                    <div class="text-[10px] font-bold text-amber-500">${matchVal}%</div>
-                `;
+                const matchVal = Math.min(100, Math.round((cand.score / (userProgression.length * 10 + 50)) * 100 * 1.5)); 
+                row.innerHTML = `<div class="flex items-center gap-3"><div class="text-xl font-900">${cand.key} <span class="text-[9px] opacity-40 uppercase">${cand.mode === 'Major' ? 'May' : 'Min'}</span></div><div class="flex gap-1 overflow-hidden">${cand.scale.map(c => `<span class="text-[8px] px-1.5 py-0.5 rounded ${userProgression.includes(c) ? 'bg-emerald-500 text-black font-bold' : 'bg-slate-800 text-slate-600'}">${c}</span>`).join('')}</div></div><div class="text-[10px] font-bold text-amber-500">${matchVal}%</div>`;
                 resultsDiv.appendChild(row);
             });
 
-            renderNashville(currentScale);
-            renderTransposition();
+            renderNashville(currentScale); renderTransposition();
         }
 
         function renderNashville(scale) {
-            const display = document.getElementById('nashville-display');
-            display.innerHTML = '';
-            const labels = activeMode === 'Major' ? nashMajor : nashMinor;
+            const display = document.getElementById('nashville-display'); display.innerHTML = '';
+            const labels = activeMode === 'Major' ? nashLabelsMaj : nashLabelsMin;
 
-            userProgression.forEach((c, i) => {
-                const idx = scale ? scale.indexOf(c) : -1;
-                const num = idx !== -1 ? labels[idx] : "?";
-                display.innerHTML += `<span>${num}</span>` + (i < userProgression.length - 1 ? `<span class="text-slate-800 mx-[-5px] opacity-30">·</span>` : "");
+            userProgression.forEach((chord, i) => {
+                const idx = scale ? scale.indexOf(chord) : -1;
+                let finalLabel = "?";
+                if (idx !== -1) { finalLabel = labels[idx]; }
+                else {
+                    const rootIdx = notes.indexOf(activeKey);
+                    const isMinor = chord.endsWith('m');
+                    const base = chord.replace('m', '');
+                    const diff = (notes.indexOf(base) - rootIdx + 12) % 12;
+                    const map = { 1: "b2", 3: "b3", 6: "#4", 8: "b6", 10: "b7" };
+                    finalLabel = (map[diff] || "?") + (isMinor ? "-" : "");
+                }
+                display.innerHTML += `<span>${finalLabel}</span>` + (i < userProgression.length - 1 ? `<span class="text-slate-800 mx-[-10px] opacity-30">·</span>` : "");
             });
         }
 
         function renderTransposition() {
             const targetKey = document.getElementById('target-key-select').value;
             const output = document.getElementById('transposed-output');
-            const rootIdx = notes.indexOf(activeKey);
-            const targetIdx = notes.indexOf(targetKey);
-            const interval = (targetIdx - rootIdx + 12) % 12;
-
+            const interval = (notes.indexOf(targetKey) - notes.indexOf(activeKey) + 12) % 12;
             const result = userProgression.map(chord => {
-                const isMinor = chord.endsWith('m');
-                const baseChord = chord.replace('m', '');
-                const oldIdx = notes.indexOf(baseChord);
-                if (oldIdx === -1) return chord;
-                const newIdx = (oldIdx + interval) % 12;
-                return notes[newIdx] + (isMinor ? 'm' : '');
+                const isMinor = chord.endsWith('m'), base = chord.replace('m', '');
+                const oldIdx = notes.indexOf(base); if (oldIdx === -1) return chord;
+                return notes[(oldIdx + interval) % 12] + (isMinor ? 'm' : '');
             });
             output.innerText = result.join("  —  ");
         }
